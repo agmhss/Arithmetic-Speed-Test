@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>கணித வேகப்பயிற்சி - AGMHSS</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-mode { background: #eee; color: var(--dark); }
+        .btn-mode.active { background: var(--primary); color: white; }
+        
+        .btn-start {
+            background: var(--secondary);
+            color: white;
+            width: 100%;
+            font-size: 1.1em;
+        }
+
+        #game-area, #result-screen { display: none; }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .problem {
+            font-size: 3.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--primary);
+        }
+
+        input[type="number"] {
+            width: 120px;
+            padding: 10px;
+            font-size: 1.8em;
+            text-align: center;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .timer-red { color: var(--danger); animation: shake 0.5s infinite; }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(2px); }
+            50% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="setup-screen">
+        <h2>கணித வேகம் ⚡</h2>
+        <p>பயிற்சி செய்ய வேண்டியதைத் தேர்வு செய்யவும்:</p>
+        <div class="mode-selector">
+            <button class="btn btn-mode active" onclick="setMode('add', this)">கூட்டல் (+)</button>
+            <button class="btn btn-mode" onclick="setMode('sub', this)">கழித்தல் (-)</button>
+            <button class="btn btn-mode" onclick="setMode('mul', this)">பெருக்கல் (x)</button>
+            <button class="btn btn-mode" onclick="setMode('div', this)">வகுத்தல் (÷)</button>
+        </div>
+        <button class="btn btn-start" onclick="startGame()">தொடங்கு (60 விநாடிகள்)</button>
+    </div>
+
+    <div id="game-area">
+        <div class="stats">
+            <div>⏳ <span id="timer">60</span>s</div>
+            <div>🏆 <span id="score">0</span></div>
+        </div>
+        <div class="problem" id="question">--</div>
+        <input type="number" id="answerInput" placeholder="?" autocomplete="off">
+    </div>
+
+    <div id="result-screen">
+        <h2>முடிவு 🎖️</h2>
+        <p style="font-size: 1.5em;">சரியான விடைகள்: <span id="final-score">0</span></p>
+        <button class="btn btn-start" onclick="location.reload()">மீண்டும் முயற்சி</button>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let timeLeft = 60;
+    let timerId;
+    let currentMode = 'add';
+    let correctAnswer;
+
+    function setMode(mode, btn) {
+        currentMode = mode;
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function startGame() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('game-area').style.display = 'block';
+        nextQuestion();
+        startTimer();
+        document.getElementById('answerInput').focus();
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            timeLeft--;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = timeLeft;
+            if (timeLeft <= 10) timerEl.classList.add('timer-red');
+            if (timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function nextQuestion() {
+        let n1, n2;
+        
+        if (currentMode === 'add') {
+            n1 = Math.floor(Math.random() * 50) + 1;
+            n2 = Math.floor(Math.random() * 50) + 1;
+            correctAnswer = n1 + n2;
+            document.getElementById('question').textContent = `${n1} + ${n2}`;
+        } 
+        else if (currentMode === 'sub') {
+            n1 = Math.floor(Math.random() * 50) + 20;
+            n2 = Math.floor(Math.random() * n1); // விடை மைனஸில் வராமல் இருக்க
+            correctAnswer = n1 - n2;
+            document.getElementById('question').textContent = `${n1} - ${n2}`;
+        }
+        else if (currentMode === 'mul') {
+            n1 = Math.floor(Math.random() * 12) + 1;
+            n2 = Math.floor(Math.random() * 12) + 1;
+            correctAnswer = n1 * n2;
+            document.getElementById('question').textContent = `${n1} x ${n2}`;
+        }
+        else if (currentMode === 'div') {
+            n2 = Math.floor(Math.random() * 9) + 2; 
+            let multiplier = Math.floor(Math.random() * 10) + 1;
+            n1 = n2 * multiplier; // மீதியின்றி வகுபட
+            correctAnswer = n1 / n2;
+            document.getElementById('question').textContent = `${n1} ÷ ${n2}`;
+        }
+        
+        document.getElementById('answerInput').value = '';
+    }
+
+    document.getElementById('answerInput').addEventListener('input', (e) => {
+        if (parseInt(e.target.value) === correctAnswer) {
+            score++;
+            document.getElementById('score').textContent = score;
+            nextQuestion();
+        }
+    });
+
+    function endGame() {
+        clearInterval(timerId);
+        document.getElementById('game-area').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').textContent = score;
+    }
+</script>
+
+</body>
+</html>
